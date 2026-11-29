@@ -27,7 +27,7 @@
   --f-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --f-mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --rx: 23deg; --ry: -0.75deg; --rz: -1deg; --persp: 1300px;
+  --rx: 0deg; --ry: 0deg; --rz: 0deg; --persp: 1300px;
   color-scheme: dark;
 }
 
@@ -59,8 +59,8 @@ body {
 .rig { position: absolute; inset: 0; perspective: var(--persp); perspective-origin: 50% 40%; }
 .plane {
   position: absolute; left: 50%; top: 50%;
-  width: min(1320px, 96vw); height: 122vh;
-  margin-left: calc(min(1320px, 96vw) / -2); margin-top: -61vh;
+  width: min(1320px, 96vw); height: 100vh;
+  margin-left: calc(min(1320px, 96vw) / -2); margin-top: -50vh;
   /* no preserve-3d: everything on the glass is flat, and Chrome mis-hit-tests links inside a preserve-3d sheet */
   transform-origin: 50% 55%;
   transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
@@ -105,6 +105,7 @@ body {
 
 .readout { position: absolute; font-family: var(--f-mono); font-size: 13px; letter-spacing: .12em; color: var(--muted); line-height: 1.6; }
 .readout b { color: var(--line); font-weight: 400; }
+.readout { display: none; } /* decorative text; it sat on top of the content */
 .readout.l { left: 5%; top: 12%; }
 .readout.r { right: 5%; bottom: 5%; text-align: right; }
 .readout .ghost { color: var(--warm); opacity: .5; }
@@ -130,8 +131,7 @@ body {
 .eyebrow { font-family: var(--f-mono); font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: var(--line);
   display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .eyebrow::before { content: ""; width: 34px; height: 2px; background: var(--line); box-shadow: 0 0 10px var(--line); }
-h1, h2 { font-family: var(--f-display); font-weight: 400; color: var(--line-hot); text-wrap: balance; margin: 0;
-  text-shadow: 0 0 22px rgba(63,232,196,.45), -1px 0 0 rgba(255,138,92,.35), 0 7px 0 rgba(63,232,196,.16), 0 14px 0 rgba(63,232,196,.07); }
+h1, h2 { font-family: var(--f-display); font-weight: 400; color: var(--line-hot); text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(30px, 5.2vw, 64px); line-height: 1.12; letter-spacing: .01em; max-width: 16ch; }
 h2 { font-size: clamp(24px, 3.3vw, 40px); line-height: 1.15; }
 h3 { font-family: var(--f-body); font-weight: 600; font-size: 21px; margin: 0; color: var(--text); letter-spacing: .01em; }
@@ -152,6 +152,28 @@ section { display: flex; flex-direction: column; gap: 26px; }
 .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; border-top: 1px solid var(--line-b); border-bottom: 1px solid var(--line-b); margin-top: 18px; }
 .specs div { padding: 14px 18px 14px 0; font-family: var(--f-mono); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); min-width: 0; }
 .specs div b { display: block; color: var(--line-hot); font-weight: 400; font-size: 16px; letter-spacing: .06em; text-transform: none; font-family: var(--f-body); }
+
+/* hero illustration: a lightbulb (the idea) half built inside scaffolding */
+.hero-art { width: min(100%, 420px); height: auto; color: var(--line); margin: 6px 0; overflow: visible; }
+.hero-art .art-line * { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.hero-art .art-scaf, .hero-art .art-crane { opacity: .45; }
+.hero-art .art-todo { stroke-dasharray: 6 7; opacity: .7; animation: art-march 3s linear infinite; }
+.hero-art .art-hot, .hero-art .art-hot * { stroke: var(--line-hot); }
+.hero-art .art-rays { stroke-dasharray: 3 6; animation: art-pulse 2.4s ease-in-out infinite; }
+.hero-art .art-load { animation: art-bob 3.2s ease-in-out infinite; }
+.hero-art .art-hazard { opacity: .5; }
+.hero-art .art-label { fill: var(--muted); font-family: var(--f-mono); font-size: 12px; letter-spacing: .2em; }
+@keyframes art-march { to { stroke-dashoffset: -26; } }
+@keyframes art-pulse { 50% { opacity: .25; } }
+@keyframes art-bob { 50% { transform: translateY(14px); } }
+@media (min-width: 1000px) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); column-gap: 56px; align-items: start; }
+  .hero > * { grid-column: 1; }
+  .hero > .hero-art { grid-column: 2; grid-row: 1 / span 4; justify-self: end; align-self: center; width: min(100%, 440px); margin: 0; }
+  .hero > .specs { grid-column: 1 / -1; }
+}
+@media (max-width: 999px) { .hero > .hero-art { order: 1; align-self: center; width: min(100%, 340px); } .hero > .specs { order: 2; } }
+@media (prefers-reduced-motion: reduce) { .hero-art * { animation: none !important; } }
 
 /* readout modules */
 .mods { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 34px 30px; margin-top: 10px; }
@@ -267,9 +289,41 @@ a.mod:hover h3::after { opacity: 1; }
 .steps-next li::before { content: counter(n, decimal-leading-zero); font-family: var(--f-mono); color: var(--line); font-size: 14px; padding-top: 3px; }
 
 .page-end { display: flex; flex-direction: column; gap: 46px; }
-.next { align-self: flex-start; }
-footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase;
-  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line-c); padding-top: 18px; }
+.totop { position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 6;
+  display: grid; place-items: center; width: 52px; height: 52px; padding: 0; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(4,10,11,.85); color: var(--line-hot); box-shadow: 0 0 16px rgba(63,232,196,.3);
+  opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .3s, transform .3s, visibility 0s .3s, background .25s; }
+.totop.show { opacity: 1; visibility: visible; transform: none; transition: opacity .3s, transform .3s, visibility 0s, background .25s; }
+.totop svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.totop:hover { background: rgba(63,232,196,.25); }
+.totop:focus-visible { outline: 2px solid var(--line-hot); outline-offset: 4px; }
+.site-footer { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 34px; padding: 44px 0 26px; font-size: 16px; color: var(--muted); }
+/* the background band runs the full width of the screen, and down to the bottom of it */
+.site-footer::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: -30vh; left: 50%; width: 100vw; margin-left: -50vw;
+  background: linear-gradient(180deg, rgba(63,232,196,.1), rgba(4,10,11,.92) 35%), rgba(4,10,11,.92);
+  border-top: 2px solid var(--line); box-shadow: 0 -10px 30px rgba(63,232,196,.12); }
+.f-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 36px 40px; }
+.f-brand { display: flex; flex-direction: column; gap: 14px; }
+.f-brand .brand { align-self: flex-start; }
+.f-brand p { font-size: 15px; color: var(--muted); max-width: 34ch; }
+.f-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.f-col h4 { margin: 0 0 8px; font-family: var(--f-mono); font-weight: 400; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--line); }
+.f-col a, .f-col span { color: var(--text); text-decoration: none; padding: 5px 0; overflow-wrap: anywhere; }
+.f-col a:hover { color: var(--line-hot); text-decoration: underline; text-underline-offset: 4px; }
+.f-col a:focus-visible, .f-legal a:focus-visible { outline: 2px solid var(--line-hot); outline-offset: 3px; }
+.f-social { display: flex; flex-wrap: nowrap; gap: 6px; }
+.f-col .f-social a { display: grid; place-items: center; flex: 0 1 38px; min-width: 30px; height: 38px; padding: 0; border: 1px solid var(--line-b); color: var(--text); transition: border-color .2s, color .2s, background .2s; }
+.f-col .f-social a:hover { border-color: var(--line); color: var(--line-hot); background: rgba(63,232,196,.1); text-decoration: none; }
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ico.fill { fill: currentColor; stroke: none; width: 18px; height: 18px; }
+.f-col .dim { color: var(--muted); font-size: 15px; padding: 2px 0; }
+.f-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 24px; border-top: 1px solid var(--line-c); padding-top: 18px;
+  font-family: var(--f-mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.f-legal { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.f-legal a { color: var(--muted); text-decoration: none; }
+.f-legal a:hover { color: var(--line-hot); }
+@media (max-width: 1100px) { .f-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .f-brand { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .f-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f-grid > :last-child:nth-child(4) { grid-column: 1 / -1; } .f-grid + .f-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* lens: film grain, vignette, a touch of blur right at the bottom */
 .dof { position: fixed; left: 0; right: 0; pointer-events: none; z-index: 2; }
@@ -339,11 +393,12 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
 
 /* phones: flatter angle, fewer instruments */
 @media (max-width: 760px) {
-  :root { --rx: 15deg; --ry: 0deg; --rz: -0.5deg; --persp: 950px; }
+  :root { --rx: 0deg; --ry: 0deg; --rz: 0deg; --persp: 950px; }
   body { font-size: 16px; }
-  .plane { width: 94vw; margin-left: -47vw; height: 118vh; margin-top: -57vh; }
+  .plane { width: 94vw; margin-left: -47vw; height: 100vh; margin-top: -50vh; }
   .topbar { flex-direction: column; align-items: stretch; gap: 12px; top: 3.5%; left: 6%; right: 6%; }
-  .steps a span { display: none; }
+  .steps a { font-size: 13px; letter-spacing: .12em; }
+  .steps a b, .marker::after { display: none; }
   .readout.l { display: none; }
   .readout.r { font-size: 11px; }
   .page { gap: 110px; padding-top: 30vh; padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(34px, env(safe-area-inset-right, 0px)); }
@@ -384,17 +439,14 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
               <span class="marker" id="marker" aria-hidden="true"></span>
               <a href="#home" data-nav="home"><b>01</b><span>Home</span></a>
               <a href="#services" data-nav="services"><b>02</b><span>Services</span></a>
-              <a href="#industries" data-nav="industries"><b>03</b><span>Industries</span></a>
-              <a href="#process" data-nav="process"><b>04</b><span>Process</span></a>
-              <a href="#about" data-nav="about"><b>05</b><span>About</span></a>
-              <a href="#contact" data-nav="contact"><b>06</b><span>Contact</span></a>
+              <a href="#contact" data-nav="contact"><b>03</b><span>Contact</span></a>
             </nav>
           </div>
           <div class="readout l" aria-hidden="true">
-            SECTOR <b id="r-sector">01/06</b><br>
+            SECTOR <b id="r-sector">01/03</b><br>
             DEPTH&nbsp; <b id="r-depth">0000</b><br>
             GMT&nbsp;&nbsp;&nbsp; <b id="r-clock">00:00:00</b><br>
-            <span class="ghost">CLASS [01-06]</span>
+            <span class="ghost">CLASS [01-03]</span>
           </div>
           <div class="readout r" aria-hidden="true">
             MINIMAL TECHNOLOGIES LTD · GH<br>
@@ -407,12 +459,94 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
         <div class="viewport" id="viewport">
           <main class="track" id="track">
 
-            <!-- ============ 01 HOME ============ -->
+            <!-- ============ HOME ============ -->
             <article class="page" id="p-home" data-name="home" data-title="Home" aria-labelledby="h-home">
-              <section>
+              <section class="hero">
                 <div class="eyebrow">Minimal Technologies Limited · Ghana</div>
                 <h1 id="h-home">Your idea, built as an app.</h1>
                 <p class="lede">We design, build and look after mobile apps, web apps and business systems for anyone who needs one: shops, schools, startups, churches, NGOs and people with a good idea.</p>
+                <svg class="hero-art" viewBox="0 0 500 560" role="img" aria-labelledby="art-t art-d" xmlns="http://www.w3.org/2000/svg">
+                  <title id="art-t">A lightbulb under construction</title>
+                  <desc id="art-d">A lightbulb, the symbol of an idea, half built inside scaffolding while a crane lowers an app screen toward it.</desc>
+                  <defs>
+                    <pattern id="hazard" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <rect width="7" height="14" fill="currentColor"/>
+                    </pattern>
+                    <clipPath id="built"><rect x="0" y="300" width="500" height="260"/></clipPath>
+                    <clipPath id="todo"><rect x="0" y="0" width="500" height="300"/></clipPath>
+                  </defs>
+                  <g class="art-line">
+                    <g class="art-scaf">
+        <line x1="40" y1="520" x2="40" y2="300"/>
+        <line x1="100" y1="520" x2="100" y2="300"/>
+        <line x1="40" y1="520" x2="100" y2="520"/>
+        <line x1="40" y1="520" x2="100" y2="465"/>
+        <line x1="40" y1="465" x2="100" y2="465"/>
+        <line x1="100" y1="465" x2="40" y2="410"/>
+        <line x1="40" y1="410" x2="100" y2="410"/>
+        <line x1="40" y1="410" x2="100" y2="355"/>
+        <line x1="40" y1="355" x2="100" y2="355"/>
+        <line x1="100" y1="355" x2="40" y2="300"/>
+        <line x1="40" y1="300" x2="100" y2="300"/>
+        <line x1="390" y1="520" x2="390" y2="40"/>
+        <line x1="450" y1="520" x2="450" y2="40"/>
+        <line x1="390" y1="520" x2="450" y2="520"/>
+        <line x1="390" y1="520" x2="450" y2="460"/>
+        <line x1="390" y1="460" x2="450" y2="460"/>
+        <line x1="450" y1="460" x2="390" y2="400"/>
+        <line x1="390" y1="400" x2="450" y2="400"/>
+        <line x1="390" y1="400" x2="450" y2="340"/>
+        <line x1="390" y1="340" x2="450" y2="340"/>
+        <line x1="450" y1="340" x2="390" y2="280"/>
+        <line x1="390" y1="280" x2="450" y2="280"/>
+        <line x1="390" y1="280" x2="450" y2="220"/>
+        <line x1="390" y1="220" x2="450" y2="220"/>
+        <line x1="450" y1="220" x2="390" y2="160"/>
+        <line x1="390" y1="160" x2="450" y2="160"/>
+        <line x1="390" y1="160" x2="450" y2="100"/>
+        <line x1="390" y1="100" x2="450" y2="100"/>
+        <line x1="450" y1="100" x2="390" y2="40"/>
+        <line x1="390" y1="40" x2="450" y2="40"/>
+                    </g>
+                    <g class="art-crane">
+                      <line x1="390" y1="40" x2="140" y2="40"/>
+                      <line x1="450" y1="40" x2="480" y2="40"/>
+                      <rect x="470" y="40" width="16" height="30"/>
+                      <polyline points="390,40 420,8 450,40"/>
+                      <line x1="420" y1="8" x2="140" y2="40"/>
+                      <line x1="420" y1="8" x2="486" y2="40"/>
+                    </g>
+                    <g class="art-load">
+                      <line class="art-cable" x1="240" y1="40" x2="240" y2="126"/>
+                      <path class="art-hook" d="M240 126v8a6 6 0 1 1-6 6"/>
+                      <g class="art-hot">
+                        <rect x="224" y="154" width="32" height="30" rx="3"/>
+                        <line x1="230" y1="163" x2="250" y2="163"/>
+                        <line x1="230" y1="170" x2="244" y2="170"/>
+                        <line x1="230" y1="177" x2="247" y2="177"/>
+                      </g>
+                    </g>
+                    <g class="art-rays">
+                      <line x1="299" y1="198" x2="312.5" y2="174"/>
+                      <line x1="181" y1="198" x2="167.5" y2="174"/>
+                      <line x1="336.7" y1="232" x2="358.8" y2="217"/>
+                      <line x1="143.3" y1="232" x2="121.2" y2="217"/>
+                    </g>
+                    <path class="art-todo" clip-path="url(#todo)" d="M198 408C198 376 140 362 140 300A100 100 0 0 1 340 300C340 362 282 376 282 408Z"/>
+                    <g class="art-hot" clip-path="url(#built)">
+                      <path d="M198 408C198 376 140 362 140 300A100 100 0 0 1 340 300C340 362 282 376 282 408Z"/>
+                    </g>
+                    <g class="art-hot">
+                      <polyline points="222,412 222,340 240,318 258,340 258,412"/>
+                      <rect x="198" y="412" width="84" height="14"/>
+                      <rect x="206" y="430" width="68" height="14"/>
+                      <rect x="216" y="448" width="48" height="14"/>
+                    </g>
+                    <rect x="190" y="470" width="100" height="50"/>
+                  </g>
+                  <rect class="art-hazard" x="20" y="520" width="460" height="10" fill="url(#hazard)"/>
+                  <text class="art-label" x="20" y="552">UNDER CONSTRUCTION · YOUR IDEA</text>
+                </svg>
                 <div class="btns">
                   <a class="btn solid" href="#contact" data-nav="contact">Start a project</a>
                   <a class="btn" href="#services" data-nav="services">See our services</a>
@@ -422,19 +556,6 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
                   <div>Payments<b>Mobile Money · Card</b></div>
                   <div>Based in<b>Ghana · GMT+0</b></div>
                   <div>Works on<b>Phones, laptops, slow data</b></div>
-                </div>
-              </section>
-
-              <section>
-                <div class="eyebrow">What we build</div>
-                <h2>If it runs on a phone or in a browser, we build it.</h2>
-                <div class="mods">
-                  <a class="mod" href="#services" data-nav="services"><span class="tag">Android · iOS</span><h3>Mobile apps</h3><p>Apps for your customers, staff or members, built to keep working when the network drops.</p></a>
-                  <a class="mod" href="#services" data-nav="services"><span class="tag">Browser</span><h3>Web apps &amp; websites</h3><p>Company sites, customer portals and dashboards that load quickly on mobile data.</p></a>
-                  <a class="mod" href="#services" data-nav="services"><span class="tag">Operations</span><h3>Business systems</h3><p>Inventory, point of sale, bookings, school management and staff records in one place.</p></a>
-                  <a class="mod" href="#services" data-nav="services"><span class="tag">GHS · MoMo</span><h3>Payments</h3><p>Take Mobile Money and card payments, send receipts and alert customers by SMS.</p></a>
-                  <a class="mod" href="#services" data-nav="services"><span class="tag">SMS · USSD · APIs</span><h3>Integrations</h3><p>Reach people without smartphones and connect your app to the tools you already use.</p></a>
-                  <a class="mod" href="#services" data-nav="services"><span class="tag">After launch</span><h3>Support &amp; hosting</h3><p>Updates, fixes, backups and hosting, so the app keeps running after release day.</p></a>
                 </div>
               </section>
 
@@ -451,16 +572,15 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
               <section>
                 <p class="callout">Have an idea for an app? Tell us about it and we'll reply with questions, a plan and a quote.</p>
                 <div class="btns">
-                  <a class="btn solid" href="#contact" data-nav="contact">Start a project</a>
-                  <a class="btn" href="#process" data-nav="process">How we work</a>
+                  <a class="btn solid" href="#contact" data-nav="contact">Contact Us</a>
                 </div>
               </section>
             </article>
 
-            <!-- ============ 02 SERVICES ============ -->
+            <!-- ============ SERVICES ============ -->
             <article class="page" id="p-services" data-name="services" data-title="Services" aria-labelledby="h-services">
               <section>
-                <div class="eyebrow">02 · Services</div>
+                <div class="eyebrow">Services</div>
                 <h1 id="h-services">What we build for you.</h1>
                 <p class="lede">Most projects fall into one or more of these. Many combine several, such as a mobile app for customers with a web dashboard for your staff.</p>
               </section>
@@ -530,119 +650,10 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
               </section>
             </article>
 
-            <!-- ============ 03 INDUSTRIES ============ -->
-            <article class="page" id="p-industries" data-name="industries" data-title="Industries" aria-labelledby="h-industries">
-              <section>
-                <div class="eyebrow">03 · Industries</div>
-                <h1 id="h-industries">Apps for every kind of work.</h1>
-                <p class="lede">We don't limit ourselves to one sector. These are the organisations we build for, and the apps they most often ask for.</p>
-              </section>
-
-              <section aria-label="Industries">
-                <div class="mods">
-                  <div class="mod"><span class="tag">Retail</span><h3>Shops &amp; retail</h3><ul class="incl"><li>Point of sale with Mobile Money</li><li>Stock tracking across branches</li><li>Online store with delivery</li></ul></div>
-                  <div class="mod"><span class="tag">Education</span><h3>Schools</h3><ul class="incl"><li>Fee payments and receipts</li><li>Results and report cards</li><li>Parent app for notices</li></ul></div>
-                  <div class="mod"><span class="tag">Health</span><h3>Clinics &amp; pharmacies</h3><ul class="incl"><li>Appointment booking</li><li>Patient records</li><li>Drug stock and expiry alerts</li></ul></div>
-                  <div class="mod"><span class="tag">Faith</span><h3>Churches &amp; faith groups</h3><ul class="incl"><li>Giving by Mobile Money</li><li>Member directory</li><li>Events and announcements</li></ul></div>
-                  <div class="mod"><span class="tag">Non-profit</span><h3>NGOs &amp; research</h3><ul class="incl"><li>Offline data collection in the field</li><li>Beneficiary registration</li><li>Dashboards for donor reports</li></ul></div>
-                  <div class="mod"><span class="tag">Logistics</span><h3>Delivery &amp; transport</h3><ul class="incl"><li>Order and rider tracking</li><li>Proof of delivery with photos</li><li>Fleet and route records</li></ul></div>
-                  <div class="mod"><span class="tag">Agriculture</span><h3>Farms &amp; agribusiness</h3><ul class="incl"><li>Farmer registration</li><li>Input credit and payments</li><li>Produce collection records</li></ul></div>
-                  <div class="mod"><span class="tag">Hospitality</span><h3>Restaurants &amp; hotels</h3><ul class="incl"><li>Online ordering and booking</li><li>Kitchen order screens</li><li>Loyalty points for regulars</li></ul></div>
-                  <div class="mod"><span class="tag">Startups</span><h3>Founders</h3><ul class="incl"><li>A first version to test your idea</li><li>Demo apps for investors</li><li>Taking over and scaling an app</li></ul></div>
-                  <div class="mod"><span class="tag">Public sector</span><h3>Agencies &amp; assemblies</h3><ul class="incl"><li>Service request portals</li><li>Records and permits</li><li>SMS and USSD access for citizens</li></ul></div>
-                </div>
-              </section>
-
-              <section>
-                <p class="callout">Don't see your field? If people in your work use a phone or a computer, we can build for it.</p>
-                <div class="btns"><a class="btn solid" href="#contact" data-nav="contact">Tell us what you do</a></div>
-              </section>
-            </article>
-
-            <!-- ============ 04 PROCESS ============ -->
-            <article class="page" id="p-process" data-name="process" data-title="Process" aria-labelledby="h-process">
-              <section>
-                <div class="eyebrow">04 · Process</div>
-                <h1 id="h-process">How a project runs.</h1>
-                <p class="lede">A clear path from the first conversation to launch, with something you can see and test at every stage.</p>
-              </section>
-
-              <section aria-label="Project stages">
-                <div class="rule">
-                  <div class="stage"><span class="n">01</span><h3>Brief</h3><p>We meet in person or online to understand your goals, your users and your budget.</p><p class="get">You get<span>A written scope and quote</span></p></div>
-                  <div class="stage"><span class="n">02</span><h3>Design</h3><p>We map the app and design the key screens. You click through a prototype on your own phone.</p><p class="get">You get<span>An approved clickable prototype</span></p></div>
-                  <div class="stage"><span class="n">03</span><h3>Build</h3><p>We build in short cycles and show you progress every week.</p><p class="get">You get<span>Test versions to install and try</span></p></div>
-                  <div class="stage"><span class="n">04</span><h3>Launch</h3><p>We test on real devices, then publish to the app stores or the web.</p><p class="get">You get<span>A live app and admin access</span></p></div>
-                  <div class="stage"><span class="n">05</span><h3>Support</h3><p>We watch for problems, fix issues and add features as you grow.</p><p class="get">You get<span>An ongoing support plan</span></p></div>
-                </div>
-              </section>
-
-              <section>
-                <div class="eyebrow">Typical timelines</div>
-                <h2>How long it takes.</h2>
-                <div class="lines times">
-                  <div class="line"><span class="k">Company website</span><span class="v">2–4 weeks</span></div>
-                  <div class="line"><span class="k">Mobile app or web app</span><span class="v">6–12 weeks</span></div>
-                  <div class="line"><span class="k">Business system or platform</span><span class="v">3–6 months</span></div>
-                </div>
-                <p class="muted">These are typical ranges. Your quote gives dates for your own project.</p>
-              </section>
-
-              <section>
-                <div class="eyebrow">Questions</div>
-                <h2>What clients usually ask.</h2>
-                <div class="faq">
-                  <details><summary>How much does an app cost?</summary><p>It depends on what the app needs to do. After the brief we send a written quote for an agreed scope, so you know the cost before any work starts.</p></details>
-                  <details><summary>Who owns the app when it's finished?</summary><p>You do. Once the project is paid for, the code, the designs and the app store listings belong to you.</p></details>
-                  <details><summary>Can I pay in stages?</summary><p>Yes. Payment is usually split across the stages of the project, so you pay as you see progress.</p></details>
-                  <details><summary>Will you sign a non-disclosure agreement?</summary><p>Yes. We're happy to sign one before you share the details of your idea.</p></details>
-                  <details><summary>Can you work on an app someone else built?</summary><p>Yes. We review the existing code first and tell you honestly whether it's better to fix it or rebuild it.</p></details>
-                  <details><summary>What happens after launch?</summary><p>We offer support plans that cover fixes, updates, hosting and new features. If you'd rather take the code to another team, you can.</p></details>
-                </div>
-              </section>
-            </article>
-
-            <!-- ============ 05 ABOUT ============ -->
-            <article class="page" id="p-about" data-name="about" data-title="About" aria-labelledby="h-about">
-              <section>
-                <div class="eyebrow">05 · About</div>
-                <h1 id="h-about">Minimal by name. Minimal by design.</h1>
-                <p class="lede">Minimal Technologies Limited is a Ghanaian software company. We build apps that do what you need, clearly and reliably, without extra features nobody uses.</p>
-              </section>
-
-              <section>
-                <div class="eyebrow">What minimal means</div>
-                <h2>Four rules we build by.</h2>
-                <div class="points">
-                  <div class="point"><h3>Start small, then grow</h3><p>We launch the core of your app first, then add features based on what your users actually do.</p></div>
-                  <div class="point"><h3>Plain to use</h3><p>If a first-time user needs instructions to use a screen, we redesign the screen.</p></div>
-                  <div class="point"><h3>Built for here</h3><p>We design for local networks, local phones, local payment methods and the way people here work.</p></div>
-                  <div class="point"><h3>Honest advice</h3><p>If you don't need an app, or a cheaper option will do the job, we'll tell you.</p></div>
-                </div>
-              </section>
-
-              <section>
-                <div class="eyebrow">Built in Ghana</div>
-                <h2>A local team for your project.</h2>
-                <p>Working with us means meetings in your time zone, quotes in cedis and support from people who understand your customers.</p>
-                <div class="specs">
-                  <div>Time zone<b>GMT+0</b></div>
-                  <div>Currency<b>Ghana cedi (GHS)</b></div>
-                  <div>Payments<b>Mobile Money · Card</b></div>
-                  <div>Talk to us<b>Phone · WhatsApp · Email</b></div>
-                </div>
-              </section>
-
-              <section>
-                <p class="callout">We'd like to hear what you're working on.</p>
-                <div class="btns"><a class="btn solid" href="#contact" data-nav="contact">Get in touch</a></div>
-              </section>
-            </article>
-
-            <!-- ============ 06 CONTACT ============ -->
+            <!-- ============ CONTACT ============ -->
             <article class="page" id="p-contact" data-name="contact" data-title="Contact" aria-labelledby="h-contact">
               <section>
-                <div class="eyebrow">06 · Contact</div>
+                <div class="eyebrow">Contact</div>
                 <h1 id="h-contact">Start a project.</h1>
                 <p class="lede">Tell us what you want to build. Fill in the brief below, or reach us directly by email or WhatsApp.</p>
               </section>
@@ -711,6 +722,7 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
 <div class="streak" id="streak" aria-hidden="true" hidden></div>
 <div class="spacer" id="spacer" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" hidden></div>
+<button class="totop" id="totop" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
 
 <script>
 (() => {
@@ -723,6 +735,8 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
   const marker = $('marker'), beam = $('beam');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const totop = $('totop');
+  totop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
   let paneH = 0, trackW = 0, stride = 0, maxScroll = 0, cur = 0, target = 0;
   let active = Math.max(0, names.indexOf(location.hash.slice(1)));
   let panX = 0, anim = null, lockUntil = 0;
@@ -730,18 +744,60 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
   // pointer at the left edge = original slope; centre = nearly straight; right edge = mirrored slope
   let mx = -.5, my = 0, cmx = -.5, cmy = 0;
 
+  // site footer, shared by every page. Links marked "#" are placeholders until the real accounts and pages exist.
+  const FOOTER = `
+    <div class="f-grid">
+      <div class="f-brand">
+        <a class="brand" href="#home" data-nav="home" aria-label="Minimal Technologies home"><span class="brand-mark" aria-hidden="true"></span><span>MINIMAL<small>TECHNOLOGIES LTD</small></span></a>
+        <p>We design, build and look after mobile apps, web apps and business systems for people with a good idea.</p>
+      </div>
+      <nav class="f-col" aria-label="Footer menu">
+        <h4>Menu</h4>
+        <a href="#home" data-nav="home">Home</a>
+        <a href="#services" data-nav="services">Services</a>
+        <a href="#contact" data-nav="contact">Contact</a>
+      </nav>
+      <nav class="f-col" aria-label="Blog">
+        <h4>Blog</h4>
+        <a href="#">Latest articles</a>
+        <a href="#">Guides for founders</a>
+        <a href="#">Project stories</a>
+      </nav>
+      <div class="f-col">
+        <h4>Connect</h4>
+        <div class="f-social">
+          <a href="#" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+          <a href="#" aria-label="X (Twitter)" title="X (Twitter)"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico fill"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.6l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"/></svg></a>
+          <a href="#" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+          <a href="#" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="#" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.5-2-1-1 .7a4 4 0 0 1-2-2l.7-1-1-2z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="f-grid">
+      <div class="f-col">
+        <h4>Company</h4>
+        <span>Minimal Technologies Limited</span>
+<!--        <span class="dim">Registered in Ghana</span>-->
+      </div>
+      <div class="f-col">
+        <h4>Contact</h4>
+        <a href="mailto:info@mnmal.tech">info@mnmal.tech</a>
+        <span class="dim">+233 00 000 0000</span>
+      </div>
+    </div>
+    <div class="f-bar">
+      <span>© 2026 Minimal Technologies Limited </span>
+      <span class="f-legal"><a href="#">Privacy policy</a><a href="#">Terms of use</a><a href="#">Cookie policy</a></span>
+    </div>`;
+
   // "Next" link and footer at the end of every page
   pages.forEach((p, i) => {
     const end = document.createElement('div');
     end.className = 'page-end';
-    if (i < N - 1) {
-      const nx = pages[i + 1], a = document.createElement('a');
-      a.className = 'btn next'; a.href = '#' + nx.dataset.name; a.dataset.nav = nx.dataset.name;
-      a.innerHTML = `Next · ${nx.dataset.title} <span aria-hidden="true">→</span>`;
-      end.appendChild(a);
-    }
     const f = document.createElement('footer');
-    f.innerHTML = '<span>© 2026 Minimal Technologies Limited</span><span>Built in Ghana</span>';
+    f.className = 'site-footer';
+    f.innerHTML = FOOTER;
     end.appendChild(f);
     p.appendChild(end);
     const h = p.querySelector('h1'); if (h) h.setAttribute('tabindex', '-1');
@@ -980,9 +1036,9 @@ footer { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; col
     });
 
     // mid-swipe the glass eases back a little and turns slightly toward where it's going
-    const s = Math.max(-1, Math.min(1, -2 * cmx)).toFixed(4);
-    const dz = (-swing * 140).toFixed(1), turn = (swing * dir * 3).toFixed(3);
-    plane.style.transform = `translateZ(${dz}px) rotateX(calc(var(--rx) + ${(-cmy * 4).toFixed(3)}deg)) rotateY(calc(var(--ry) * ${s} + ${turn}deg)) rotateZ(calc(var(--rz) * ${s}))`;
+    const dz = (-swing * 140).toFixed(1);
+    plane.style.transform = `translateZ(${dz}px)`;
+    totop.classList.toggle('show', maxScroll > 150 && scrollY >= maxScroll * 0.5);
     drawGrid();
     depth.textContent = String(Math.round(cur)).padStart(4, '0');
     requestAnimationFrame(frame);
